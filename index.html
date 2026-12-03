@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Pavitra Kanetkar">
+  <meta name="description" content="sretool is a Bash-based DevOps, SRE and sysadmin toolkit for host checks, security reviews, diagnostics, backups, service recovery, fleet commands and shell scripting practice.">
+  <meta name="keywords" content="SRE, DevOps, Bash, Linux, sysadmin, automation, shell scripting, incident response, backup, watchdog, SLO">
+  <meta name="theme-color" content="#090e1b">
+  <title>sretool | Pavitra Kanetkar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="#top">sretool<span>.</span></a>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#overview">Overview</a>
+        <a href="#commands">Commands</a>
+        <a href="#reliability">Reliability</a>
+        <a href="#shell">Shell lessons</a>
+        <a href="#usage">Usage</a>
+        <a href="#testing">Testing</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero section-shell">
+      <p class="eyebrow"><span class="status-dot"></span> LINUX · BASH · DEVOPS · SRE</p>
+      <h1>SRE<span>tool</span></h1>
+      <p class="hero-lead">A practical toolkit for Linux operations, reliability checks and shell automation.</p>
+      <p class="hero-copy">A Bash-based collection of commands for inspecting host health, reviewing security settings, checking service availability, handling backups, running fleet commands and practising robust shell scripting.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#commands">Explore commands <span aria-hidden="true">↓</span></a>
+        <a class="button button-quiet" href="https://github.com/pavitrakanetkar/sretool" target="_blank" rel="noopener noreferrer">View repository ↗</a>
+      </div>
+      <div class="hero-meta">
+        <div><strong>01</strong><span>Host & security checks</span></div>
+        <div><strong>02</strong><span>Operational utilities</span></div>
+        <div><strong>03</strong><span>Recovery & backups</span></div>
+        <div><strong>04</strong><span>Shell learning & tests</span></div>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="overview">
+      <div class="section-heading">
+        <p class="eyebrow">01 / OVERVIEW</p>
+        <h2>One script. Multiple operational tasks.</h2>
+      </div>
+      <p class="section-intro">sretool brings common Linux operations into a single Bash command-line interface. Commands return meaningful status codes, support configurable thresholds where applicable, and can be used interactively or in automation.</p>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="card-index">A</div>
+          <h3>Operational visibility</h3>
+          <p>Inspect CPU load, memory, swap, disk and inode usage, failed services, OOM events, file descriptors and resource-heavy processes.</p>
+          <div class="tag-row"><span>audit</span><span>secaudit</span><span>logstat</span></div>
+        </article>
+        <article class="feature-card">
+          <div class="card-index">B</div>
+          <h3>Safer operations</h3>
+          <p>Run verified and rotated backups, check service health, limit restart loops, and execute commands across multiple hosts.</p>
+          <div class="tag-row"><span>backup</span><span>watchdog</span><span>fanout</span></div>
+        </article>
+      </div>
+      <div class="notice">
+        <span class="notice-mark">i</span>
+        <p><strong>Scope:</strong> These checks are point-in-time snapshots, not continuous monitoring. Pair them with Prometheus, Nagios or a similar system when you need ongoing metrics, alerting and trends.</p>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="commands">
+      <div class="section-heading">
+        <p class="eyebrow">02 / COMMAND REFERENCE</p>
+        <h2>What can it do?</h2>
+        <p class="section-intro">The toolkit groups everyday operational tasks into focused subcommands.</p>
+      </div>
+      <div class="command-list">
+        <article class="command-item">
+          <div class="command-icon">01</div>
+          <div class="command-body">
+            <div class="command-heading"><h3>audit</h3><span class="category">HOST HEALTH</span></div>
+            <p>Creates a host health snapshot covering CPU load, iowait, hypervisor steal, memory, swap, OOM events, filesystems, failed systemd units, NTP sync, zombie processes, file descriptors, pending reboot and top resource consumers.</p>
+            <pre><code>sretool audit
+WARN_DISK=70 CRIT_DISK=85 sretool audit</code></pre>
+          </div>
+        </article>
+        <article class="command-item">
+          <div class="command-icon">02</div>
+          <div class="command-body">
+            <div class="command-heading"><h3>secaudit</h3><span class="category">SECURITY REVIEW</span></div>
+            <p>Checks selected baseline security settings: SSH root/password authentication, extra UID 0 accounts, empty passwords, sensitive file permissions, sudo NOPASSWD rules, ASLR and selected services listening on all interfaces.</p>
+            <pre><code>sudo sretool secaudit</code></pre>
+          </div>
+        </article>
+        <article class="command-item">
+          <div class="command-icon">03</div>
+          <div class="command-body">
+            <div class="command-heading"><h3>http</h3><span class="category">AVAILABILITY & LATENCY</span></div>
+            <p>Checks multiple URLs in parallel and reports HTTP status, time-to-first-byte and total response time. Supports timeouts, slow-response thresholds, retries with backoff and jitter, while keeping output in input order.</p>
+            <pre><code>sretool http -j 5 -t 10 -s 500 https://example.com https://example.org</code></pre>
+          </div>
+        </article>
+        <article class="command-item">
+          <div class="command-icon">04</div>
+          <div class="command-body">
+            <div class="command-heading"><h3>tls & port</h3><span class="category">CONNECTIVITY</span></div>
+            <p><code>tls</code> checks certificate expiry. <code>port</code> checks TCP reachability using Bash's <code>/dev/tcp</code>, without requiring netcat.</p>
+            <pre><code>sretool tls example.com example.org:8443
+sretool port db.internal 5432</code></pre>
+          </div>
+        </article>
+        <article class="command-item">
+          <div class="command-icon">05</div>
+          <div class="command-body">
+            <div class="command-heading"><h3>logstat</h3><span class="category">LOG ANALYSIS</span></div>
+            <p>Summarises common/combined access logs: request totals, bytes, 5xx rate, status classes, top client IPs, top paths and busiest minutes. Accepts plain files, compressed logs and standard input.</p>
+            <pre><code>sretool logstat /var/log/nginx/access.log 15
+zcat access.log.*.gz | sretool logstat - 20</code></pre>
+          </div>
+        </article>
+        <article class="command-item">
+          <div class="command-icon">06</div>
+          <div class="command-body">
+            <div class="command-heading"><h3>disk-hogs</h3><span class="category">DISK DIAGNOSTICS</span></div>
+            <p>Finds large directories and files, and identifies deleted-but-still-open files that can explain why filesystem usage reported by <code>df</code> does not match what <code>du</code> shows.</p>
+            <pre><code>sudo sretool disk-hogs /var 10</code></pre>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="reliability">
+      <div class="section-heading">
+        <p class="eyebrow">03 / RELIABILITY MECHANISMS</p>
+        <h2>Operations with guardrails.</h2>
+      </div>
+      <div class="feature-grid reliability-grid">
+        <article class="feature-card">
+          <div class="card-index">01 / DATA SAFETY</div>
+          <h3>Atomic, verified backups</h3>
+          <p>The backup command writes to a hidden partial file, verifies gzip and tar structure, then renames the archive atomically. It also writes a SHA-256 file, rotates older archives and uses <code>flock</code> to prevent overlapping runs.</p>
+          <div class="tag-row"><span>.partial</span><span>SHA-256</span><span>flock</span><span>rotation</span></div>
+          <pre><code>sretool backup -k 14 /srv/app /mnt/backups
+sretool backup-verify /mnt/backups/app-archive.tar.gz</code></pre>
+        </article>
+        <article class="feature-card">
+          <div class="card-index">02 / RECOVERY CONTROL</div>
+          <h3>Watchdog with circuit breaker</h3>
+          <p>Runs a health-check command and can execute a restart command when the check fails. After the configured number of consecutive failed restarts, the circuit breaker opens and stops further attempts. Five consecutive healthy checks close it again.</p>
+          <div class="tag-row"><span>health check</span><span>restart</span><span>circuit breaker</span></div>
+          <pre><code>sretool watchdog \
+  -c 'curl -fsS localhost:8080/health' \
+  -r 'systemctl restart myapp' -i 10 -m 3</code></pre>
+        </article>
+        <article class="feature-card">
+          <div class="card-index">03 / FLEET OPERATIONS</div>
+          <h3>Run commands across hosts</h3>
+          <p>Fanout executes a command across a host list with bounded parallelism. Output is grouped by host, arguments are re-quoted for the remote shell, and the overall exit status reports whether any host failed.</p>
+          <div class="tag-row"><span>SSH</span><span>parallelism</span><span>host list</span></div>
+          <pre><code>sretool fanout -f hosts.txt -j 20 -u deploy -- \
+  systemctl is-active nginx</code></pre>
+        </article>
+        <article class="feature-card">
+          <div class="card-index">04 / SERVICE OBJECTIVES</div>
+          <h3>SLO error-budget arithmetic</h3>
+          <p>Calculates error budget and allowed downtime from an availability target and time window. With observed errors and request counts, it also reports burn rate, budget consumption and a page-or-ticket verdict.</p>
+          <div class="tag-row"><span>error budget</span><span>burn rate</span><span>14.4× / 6×</span></div>
+          <pre><code>sretool slo 99.9 30
+sretool slo 99.95 30 -e 120 -r 2400000</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="shell">
+      <div class="section-heading">
+        <p class="eyebrow">04 / SHELL SCRIPTING</p>
+        <h2>Operational code you can learn from.</h2>
+      </div>
+      <p class="section-intro">The <code>learn</code> command provides lessons and live demonstrations of Bash techniques used in the toolkit itself. The README maps each technique to relevant functions and sections of the source.</p>
+      <div class="technique-grid">
+        <div class="technique"><span>01</span><div><h3>Strict mode & its pitfalls</h3><p><code>((i++))</code>, SIGPIPE, <code>local v=$(...)</code> and IFS handling.</p></div></div>
+        <div class="technique"><span>02</span><div><h3>Traps & error handling</h3><p>Cleanup traps that preserve exit codes and ERR stack traces.</p></div></div>
+        <div class="technique"><span>03</span><div><h3>Locking & atomic writes</h3><p><code>flock</code> on a Bash-allocated file descriptor and atomic file replacement.</p></div></div>
+        <div class="technique"><span>04</span><div><h3>Retries & parallel work</h3><p>Exponential backoff with full jitter; bounded parallelism using <code>wait -n</code>.</p></div></div>
+        <div class="technique"><span>05</span><div><h3>Bash data structures</h3><p>Namerefs, associative arrays, <code>mapfile</code> and pure-Bash helper functions.</p></div></div>
+        <div class="technique"><span>06</span><div><h3>Safe command execution</h3><p>Dry-run wrapper, command dispatch without <code>eval</code>, and source guard for testability.</p></div></div>
+      </div>
+      <div class="learn-callout">
+        <div><p class="eyebrow">INTERACTIVE LEARNING</p><h3>Explore the built-in lessons</h3><p>List lessons, run a specific lesson, or work through the complete set.</p></div>
+        <pre><code>sretool learn
+sretool learn strict
+sretool learn all
+sretool learn roadmap</code></pre>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="usage">
+      <div class="section-heading">
+        <p class="eyebrow">05 / USING THE TOOLKIT</p>
+        <h2>Install, configure, automate.</h2>
+      </div>
+      <div class="two-column">
+        <article class="sub-card">
+          <h3>Requirements</h3>
+          <p>Linux and Bash 4.4 or newer are required. The toolkit uses GNU utilities and selected commands depending on the feature being run.</p>
+          <ul class="compact-list">
+            <li>GNU coreutils, awk, sed, tar, gzip, find, df and ps</li>
+            <li><code>flock</code> from util-linux</li>
+            <li><code>curl</code> for HTTP checks</li>
+            <li><code>openssl</code> for TLS checks</li>
+            <li><code>ssh</code> for fanout</li>
+            <li>Optional: <code>ss</code>, systemd and timedatectl</li>
+          </ul>
+        </article>
+        <article class="sub-card">
+          <h3>Installation</h3>
+          <p>Make the script executable. Installing it into <code>/usr/local/bin</code> is optional.</p>
+          <pre><code>chmod +x sretool.sh
+sudo install -m 0755 sretool.sh /usr/local/bin/sretool</code></pre>
+          <p class="muted">Run it as <code>./sretool.sh</code> from the repository or use <code>sretool</code> after installation.</p>
+        </article>
+      </div>
+      <div class="section-heading subsection-heading">
+        <p class="eyebrow">GLOBAL OPTIONS</p>
+        <h3>Control output and execution</h3>
+      </div>
+      <div class="option-grid">
+        <div><code>-v</code><span>Debug logging</span></div>
+        <div><code>-q</code><span>Errors only</span></div>
+        <div><code>-n</code><span>Dry run for supported side effects</span></div>
+        <div><code>-h</code><span>Help</span></div>
+        <div><code>-V</code><span>Version</span></div>
+      </div>
+      <div class="section-heading subsection-heading">
+        <p class="eyebrow">EXIT STATUS</p>
+        <h3>Designed for automation</h3>
+      </div>
+      <div class="exit-codes">
+        <div><strong>0</strong><span>OK</span></div>
+        <div><strong>1</strong><span>WARN</span></div>
+        <div><strong>2</strong><span>CRIT</span></div>
+        <div><strong>3</strong><span>UNKNOWN</span></div>
+        <div><strong>64</strong><span>Usage error</span></div>
+        <div><strong>130 / 143</strong><span>Interrupted</span></div>
+      </div>
+      <p class="small-note">Severity exit codes follow the monitoring (Nagios) convention, allowing commands to gate deployment pipelines or feed monitoring integrations.</p>
+    </section>
+
+    <section class="section-shell section-block" id="configuration">
+      <div class="section-heading">
+        <p class="eyebrow">06 / CONFIGURATION</p>
+        <h2>Thresholds through environment variables.</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Default</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>LOG_LEVEL</code></td><td>info</td><td>Logging level: debug, info, warn or error</td></tr>
+            <tr><td><code>LOG_FORMAT</code></td><td>text</td><td>Set to json for log shippers</td></tr>
+            <tr><td><code>NO_COLOR</code></td><td>unset</td><td>Disable colour output</td></tr>
+            <tr><td><code>WARN_DISK / CRIT_DISK</code></td><td>80 / 90</td><td>Disk and inode usage thresholds (%)</td></tr>
+            <tr><td><code>WARN_MEM / CRIT_MEM</code></td><td>85 / 95</td><td>Memory usage thresholds (%)</td></tr>
+            <tr><td><code>WARN_LOAD / CRIT_LOAD</code></td><td>70 / 100</td><td>Load1 as a percentage of CPU cores</td></tr>
+            <tr><td><code>WARN_CERT_DAYS / CRIT_CERT_DAYS</code></td><td>21 / 7</td><td>Certificate expiry thresholds</td></tr>
+            <tr><td><code>HTTP_TIMEOUT</code></td><td>10</td><td>HTTP request timeout in seconds</td></tr>
+            <tr><td><code>HTTP_SLOW_MS</code></td><td>800</td><td>Slow HTTP response threshold in milliseconds</td></tr>
+            <tr><td><code>HTTP_RETRIES</code></td><td>2</td><td>Transport-error retry attempts</td></tr>
+            <tr><td><code>SSH_BIN</code></td><td>ssh</td><td>SSH executable used by fanout</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="testing">
+      <div class="section-heading">
+        <p class="eyebrow">07 / TESTING & EXTENSION</p>
+        <h2>Test it. Then make it yours.</h2>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="card-index">TESTING</div>
+          <h3>Built-in self-test</h3>
+          <p>The repository includes 15 unit tests for the helper library. Run the self-test, Bash syntax check and ShellCheck to inspect the script.</p>
+          <pre><code>./sretool.sh selftest
+bash -n sretool.sh
+shellcheck sretool.sh</code></pre>
+        </article>
+        <article class="feature-card">
+          <div class="card-index">EXTENDING</div>
+          <h3>Add another command</h3>
+          <p>Add a function named <code>cmd_name</code>. It becomes a subcommand through the dispatch convention. Add it to usage output and, ideally, add a test.</p>
+          <pre><code>cmd_dns_check() {
+  # implement the command
+  report OK "dns" "check complete"
+}</code></pre>
+        </article>
+      </div>
+      <div class="notice">
+        <span class="notice-mark">!</span>
+        <p><strong>Operational note:</strong> <code>watchdog</code> executes supplied check and restart strings using <code>bash -c</code>. Pass only command strings you control. The security review is a baseline check, not a compliance scan.</p>
+      </div>
+    </section>
+
+    <section class="closing section-shell">
+      <p class="eyebrow">BASH · LINUX · RELIABILITY</p>
+      <h2>Understand the system.<br><span>Automate the routine.</span></h2>
+      <p>Small operational tools are most useful when their behaviour is predictable, their failures are visible and their side effects are controlled.</p>
+      <a class="button button-primary" href="https://github.com/pavitrakanetkar/sretool" target="_blank" rel="noopener noreferrer">Explore sretool on GitHub ↗</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div><a class="footer-brand" href="#top">sretool<span>.</span></a><p>DevOps / SRE / sysadmin toolkit written in Bash</p></div>
+    <p>Maintained by <a href="https://elex07.github.io/" target="_blank" rel="noopener noreferrer">Pavitra Kanetkar</a></p>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector('.menu-toggle');
+    const navigation = document.querySelector('.site-nav');
+
+    menuButton.addEventListener('click', () => {
+      const isOpen = navigation.classList.toggle('is-open');
+      menuButton.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navigation.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navigation.classList.remove('is-open');
+        menuButton.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.querySelectorAll('.copy-button').forEach(button => {
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy);
+          const oldText = button.textContent;
+          button.textContent = 'Copied';
+          setTimeout(() => button.textContent = oldText, 1400);
+        } catch {
+          button.textContent = 'Copy unavailable';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
